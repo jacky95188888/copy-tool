@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>一鍵複製・貼文工具</title>
+<style>
+  :root{
+    --ink:#1c1a17;
+    --paper:#f5f0e6;
+    --card:#fffdf8;
+    --line:#e3dccb;
+    --accent:#c2683a;
+    --accent-dk:#a4542d;
+    --ok:#3f7d52;
+    --muted:#8a8273;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    padding:18px 14px calc(40px + env(safe-area-inset-bottom));
+    line-height:1.7;
+  }
+  .wrap{max-width:560px;margin:0 auto;}
+  h1{
+    font-size:20px;
+    margin:0 0 4px;
+    letter-spacing:.5px;
+  }
+  .sub{
+    color:var(--muted);
+    font-size:13px;
+    margin:0 0 22px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:16px;
+    margin-bottom:16px;
+    box-shadow:0 1px 2px rgba(0,0,0,.03);
+  }
+  .label{
+    font-size:13px;
+    font-weight:700;
+    color:var(--accent-dk);
+    margin-bottom:8px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  textarea{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:12px;
+    font-size:15px;
+    font-family:inherit;
+    line-height:1.7;
+    color:var(--ink);
+    background:#fff;
+    resize:vertical;
+    min-height:140px;
+  }
+  textarea:focus{outline:2px solid var(--accent);outline-offset:1px;}
+  .btn{
+    width:100%;
+    border:none;
+    border-radius:12px;
+    padding:15px;
+    font-size:16px;
+    font-weight:700;
+    color:#fff;
+    background:var(--accent);
+    margin-top:12px;
+    cursor:pointer;
+    transition:transform .08s ease, background .2s ease;
+    font-family:inherit;
+  }
+  .btn:active{transform:scale(.98);background:var(--accent-dk);}
+  .btn.done{background:var(--ok);}
+  .hint{
+    font-size:12px;
+    color:var(--muted);
+    margin-top:10px;
+    text-align:center;
+  }
+  .divider{
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    margin:10px 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>一鍵複製・貼文工具</h1>
+  <p class="sub">貼上文字 → 按複製 → 直接去 FB / LINE 貼上</p>
+
+  <div class="card">
+    <div class="label">📝 你的貼文內容</div>
+    <textarea id="content" placeholder="把要發的文字貼這裡⋯⋯"></textarea>
+    <button class="btn" id="copyBtn">一鍵複製全部</button>
+    <div class="hint" id="hint">複製後就能直接到任何地方長按貼上</div>
+  </div>
+
+  <div class="card">
+    <div class="label">⚡ 範本切換</div>
+    <button class="btn" id="tpl1" style="background:#5b6b8a;">天衡・九維命理</button>
+    <button class="btn" id="tpl2" style="background:#7a5b8a;">專家決策團</button>
+    <button class="btn" id="tpl3" style="background:#5b8a7a;">夢境圖書館</button>
+  </div>
+</div>
+
+<script>
+  var ta = document.getElementById('content');
+  var btn = document.getElementById('copyBtn');
+  var hint = document.getElementById('hint');
+
+  var T = {
+    tianheng:
+"天衡・九維命理 👉 https://jacky95188888.github.io/-/\n\n八字、紫微、姓名學一次算齊,手機點開就能用\n\n—— 加到桌面變 App,免下載 ——\n\n📱 iPhone(用 Safari 開)\n1️⃣ 點下方「分享」鈕 ⬆️\n2️⃣ 往下滑,點「加入主畫面」\n3️⃣ 點「加入」完成\n\n🤖 Android(用 Chrome 開)\n1️⃣ 點右上「⋮」\n2️⃣ 點「加到主畫面 / 安裝應用程式」\n3️⃣ 點「新增」完成",
+    council:
+"專家決策團 👉 https://jacky95188888.github.io/expert-council/\n\n40 個團隊、190 位專家,幫你從多角度做決策|手機點開就能用\n\n—— 加到桌面變 App,免下載 ——\n\n📱 iPhone(用 Safari 開)\n1️⃣ 點下方「分享」鈕 ⬆️\n2️⃣ 往下滑,點「加入主畫面」\n3️⃣ 點「加入」完成\n\n🤖 Android(用 Chrome 開)\n1️⃣ 點右上「⋮」\n2️⃣ 點「加到主畫面 / 安裝應用程式」\n3️⃣ 點「新增」完成",
+    dream:
+"夢境圖書館 👉 https://jacky95188888.github.io/dream-library/\n\n記錄你的夢、解析夢境意義,還能和大家交流|手機點開就能用\n\n—— 加到桌面變 App,免下載 ——\n\n📱 iPhone(用 Safari 開)\n1️⃣ 點下方「分享」鈕 ⬆️\n2️⃣ 往下滑,點「加入主畫面」\n3️⃣ 點「加入」完成\n\n🤖 Android(用 Chrome 開)\n1️⃣ 點右上「⋮」\n2️⃣ 點「加到主畫面 / 安裝應用程式」\n3️⃣ 點「新增」完成"
+  };
+
+  document.getElementById('tpl1').onclick = function(){ ta.value = T.tianheng; };
+  document.getElementById('tpl2').onclick = function(){ ta.value = T.council; };
+  document.getElementById('tpl3').onclick = function(){ ta.value = T.dream; };
+
+  function fallbackCopy(text){
+    ta.focus();
+    ta.setSelectionRange(0, ta.value.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch(e){ ok = false; }
+    return ok;
+  }
+
+  btn.onclick = function(){
+    var text = ta.value;
+    if(!text.trim()){
+      hint.textContent = '⚠️ 還沒有內容可以複製';
+      return;
+    }
+    var finish = function(){
+      btn.textContent = '✓ 已複製!';
+      btn.classList.add('done');
+      hint.textContent = '去 FB / LINE 長按貼上就好';
+      setTimeout(function(){
+        btn.textContent = '一鍵複製全部';
+        btn.classList.remove('done');
+      }, 1800);
+    };
+
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(finish).catch(function(){
+        if(fallbackCopy(text)) finish();
+        else hint.textContent = '複製失敗,請長按文字框手動複製';
+      });
+    } else {
+      if(fallbackCopy(text)) finish();
+      else hint.textContent = '複製失敗,請長按文字框手動複製';
+    }
+  };
+</script>
+</body>
+</html>
